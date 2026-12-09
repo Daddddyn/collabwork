@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [react(), VitePWA({
-    registerType: 'autoUpdate',
+    registerType: 'prompt',
     includeAssets: ['apple-touch-icon.png'],
     manifest: {
       name: 'collabwork', short_name: 'collabwork',
@@ -17,6 +17,6 @@ export default defineConfig({
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
       ]
     },
-    workbox: { navigateFallback: 'index.html' }
+    workbox: { navigateFallback: 'index.html', navigateFallbackDenylist: [/[?&](code|error)=/] }
   })]
 })

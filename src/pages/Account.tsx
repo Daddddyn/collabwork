@@ -6,6 +6,7 @@ export default function Account() {
   const { session, profile, loading, refresh } = useAuth()
   const [alias, setAlias] = useState('')
   const [msg, setMsg] = useState('')
+  const [authErr] = useState(() => { const e = sessionStorage.getItem('authError'); sessionStorage.removeItem('authError'); return e })
   useEffect(() => { if (profile) setAlias(profile.alias) }, [profile])
 
   const google = () => supabase.auth.signInWithOAuth({
@@ -25,6 +26,7 @@ export default function Account() {
     <section className="panel narrow">
       <h1>Sign in</h1>
       <p>Browsing is open to everyone. Sign in with Google to post, comment, and get notifications. Other students only see the display name you choose, never your Google name or email.</p>
+      {authErr && <p className="error" role="alert">Sign-in failed: {authErr}</p>}
       <button className="primary" onClick={google}>Continue with Google</button>
     </section>
   )

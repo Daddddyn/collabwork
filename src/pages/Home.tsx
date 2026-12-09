@@ -43,7 +43,7 @@ export default function Home() {
         {subjects?.map(s => (
           <article className="card" key={s.id}>
             <div className="tab">{s.grade_level || 'All grades'}</div>
-            <h2>{s.name}</h2>
+            <h2><Link to={`/c/${s.id}`}>{s.name}</Link></h2>
             {session
               ? <button className="bell" aria-pressed={watched.has(s.id)} onClick={() => toggle(s.id)}>
                   {watched.has(s.id) ? 'Watching for new posts' : 'Notify me of new posts'}
