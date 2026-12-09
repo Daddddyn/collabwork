@@ -62,6 +62,6 @@ export default function Admin() {
   if (!session) return <SignIn />
   if (!profile) return <p className="dim">Loading…</p>
   if (profile.role === 'member') return <section className="panel narrow"><h1>Moderators only</h1><p>This account isn't a moderator. If it should be, ask the admin to promote it.</p></section>
-  if (profile.role === 'moderator') return <section className="panel narrow"><h1>Moderator tools</h1><p>Stamping, comment moderation and reports arrive in the next update.</p></section>
+  if (profile.role === 'moderator') return <section className="panel narrow"><h1>Moderator tools</h1><p>Open any post in your classes to lock a thread or remove posts and comments. Only the admin can stamp posts as trusted.</p></section>
   return <Subjects />
 }

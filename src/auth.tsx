@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
-import { log } from './lib/authlog'
+import { log, jwtInfo } from './lib/authlog'
 
 export type Profile = { id: string; alias: string; role: 'member' | 'moderator' | 'admin'; banned: boolean }
 type Ctx = { session: Session | null; profile: Profile | null; loading: boolean; refresh: () => void }
@@ -16,7 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data, error }) => { log('getSession ' + (data.session ? 'session' : 'none') + (error ? ' err ' + error.message : '')); setSession(data.session); setLoading(false) })
-    const { data } = supabase.auth.onAuthStateChange((e, s) => { log('event ' + e + ' ' + (s ? 'session' : 'none')); setSession(s) })
+    const { data } = supabase.auth.onAuthStateChange((e, s) => { log('event ' + e + ' ' + (s ? 'session ' + jwtInfo(s.access_token) : 'none')); setSession(s) })
     return () => data.subscription.unsubscribe()
   }, [])
 

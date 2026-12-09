@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth'
 import { Stamp, day, ago } from '../ui'
+import { fileUrl } from '../lib/upload'
 
 export default function PostPage() {
   const { id } = useParams(); const { session, profile } = useAuth(); const nav = useNavigate()
@@ -10,7 +11,7 @@ export default function PostPage() {
   const [cs, setCs] = useState<any[]>([]); const [text, setText] = useState(''); const [reply, setReply] = useState<any>(null); const [err, setErr] = useState('')
 
   const loadPost = useCallback(() => supabase.from('posts')
-    .select('id,subject_id,author_id,title,body,due_date,trusted,locked,subject:subjects(name),author:profiles!author_id(alias),stamper:profiles!trusted_by(alias)')
+    .select('id,subject_id,author_id,title,body,due_date,trusted,locked,files,subject:subjects(name),author:profiles!author_id(alias),stamper:profiles!trusted_by(alias)')
     .eq('id', id).maybeSingle().then(({ data }) => (data ? setP(data) : setGone(true))), [id])
   const loadC = useCallback(() => supabase.from('comments')
     .select('id,body,created_at,parent_id,is_moderator,author_id,author:profiles!author_id(alias)')
@@ -64,8 +65,11 @@ export default function PostPage() {
       <div className="row wrap between"><h1 className="sub">{p.title}</h1>{p.trusted && <Stamp by={p.stamper?.alias} />}</div>
       <p className="dim small">{p.author?.alias ?? 'someone'}{p.due_date && ` · due ${day(p.due_date)}`}{p.trusted && p.stamper && ` · stamped by ${p.stamper.alias}`}{!p.trusted && ' · not reviewed by a moderator'}</p>
       {p.body && <p className="body">{p.body}</p>}
+      {(p.files ?? []).length > 0 && <div className="files">{p.files.map((x: any) => x.type === 'pdf'
+        ? <a key={x.key} className="pdf" href={fileUrl(x.key)} target="_blank" rel="noopener noreferrer">{x.name || 'PDF'}</a>
+        : <a key={x.key} href={fileUrl(x.key)} target="_blank" rel="noopener noreferrer"><img src={fileUrl(x.key)} alt={x.name || 'Shared work'} loading="lazy" /></a>)}</div>}
       <div className="row wrap">
-        {mod && <button className="ghost" onClick={() => patch({ trusted: !p.trusted })}>{p.trusted ? 'Remove stamp' : 'Stamp as trusted'}</button>}
+        {profile?.role === 'admin' && <button className="ghost" onClick={() => patch({ trusted: !p.trusted })}>{p.trusted ? 'Remove stamp' : 'Stamp as trusted'}</button>}
         {mod && <button className="ghost" onClick={() => patch({ locked: !p.locked })}>{p.locked ? 'Unlock thread' : 'Lock thread'}</button>}
         {(p.author_id === uid || mod) && <button className="ghost" onClick={delPost}>Delete post</button>}
       </div>

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { AuthProvider } from './auth'
-import { log } from './lib/authlog'
+import { log, jwtInfo } from './lib/authlog'
 import App from './App'
 import './styles.css'
 
@@ -16,8 +16,8 @@ async function boot() {
   log(`load ${__BUILD__} code=${code ? 'yes' : 'no'}${problem ? ' error=' + problem : ''}`)
   if (problem) sessionStorage.setItem('authError', problem)
   if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    log('exchange ' + (error ? 'FAILED ' + error.message : 'ok'))
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+    log('exchange ' + (error ? 'FAILED ' + error.message : 'ok ' + jwtInfo(data.session?.access_token)))
     if (error) sessionStorage.setItem('authError', error.message)
   }
   createRoot(document.getElementById('root')!).render(
