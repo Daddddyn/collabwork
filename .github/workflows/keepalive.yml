@@ -1,0 +1,10 @@
+name: keepalive
+# Pings Supabase so the free project is never paused for inactivity.
+on:
+  schedule: [{ cron: '0 6 */3 * *' }]
+  workflow_dispatch: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -o /dev/null -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/subjects?select=id&limit=1"
