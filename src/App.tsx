@@ -9,6 +9,7 @@ import PostPage from './pages/Post'
 import Inbox from './pages/Inbox'
 import Account from './pages/Account'
 import Admin from './pages/Admin'
+import Debug from './pages/Debug'
 
 export default function App() {
   const { session, profile } = useAuth()
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/inbox" element={<Inbox />} />
           <Route path="/account" element={<Account />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/debug" element={<Debug />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

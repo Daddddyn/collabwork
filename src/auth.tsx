@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
+import { log } from './lib/authlog'
 
 export type Profile = { id: string; alias: string; role: 'member' | 'moderator' | 'admin'; banned: boolean }
 type Ctx = { session: Session | null; profile: Profile | null; loading: boolean; refresh: () => void }
@@ -14,8 +15,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false) })
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    supabase.auth.getSession().then(({ data, error }) => { log('getSession ' + (data.session ? 'session' : 'none') + (error ? ' err ' + error.message : '')); setSession(data.session); setLoading(false) })
+    const { data } = supabase.auth.onAuthStateChange((e, s) => { log('event ' + e + ' ' + (s ? 'session' : 'none')); setSession(s) })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -23,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!uid) { setProfile(null); return }
     supabase.from('profiles').select('id,alias,role,banned').eq('id', uid).single()
-      .then(({ data }) => setProfile((data as Profile) ?? null))
+      .then(({ data, error }) => { log('profile ' + (data ? (data as Profile).role : 'none') + (error ? ' err ' + error.message : '')); setProfile((data as Profile) ?? null) })
   }, [uid, tick])
 
   return <AuthCtx.Provider value={{ session, profile, loading, refresh: () => setTick(t => t + 1) }}>{children}</AuthCtx.Provider>

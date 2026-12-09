@@ -3,8 +3,10 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
+  define: { __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') },
   plugins: [react(), VitePWA({
     registerType: 'prompt',
+    selfDestroying: true, // service worker off while we confirm sign-in; also clears any old worker
     includeAssets: ['apple-touch-icon.png'],
     manifest: {
       name: 'collabwork', short_name: 'collabwork',

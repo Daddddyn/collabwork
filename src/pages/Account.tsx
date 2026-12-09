@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth'
 
@@ -28,6 +29,7 @@ export default function Account() {
       <p>Browsing is open to everyone. Sign in with Google to post, comment, and get notifications. Other students only see the display name you choose, never your Google name or email.</p>
       {authErr && <p className="error" role="alert">Sign-in failed: {authErr}</p>}
       <button className="primary" onClick={google}>Continue with Google</button>
+      <p className="small dim"><Link to="/debug">Trouble signing in?</Link></p>
     </section>
   )
   return (
@@ -40,6 +42,7 @@ export default function Account() {
       </form>
       {profile?.banned && <p className="error">This account is restricted from posting.</p>}
       <button className="ghost" onClick={() => supabase.auth.signOut()}>Sign out</button>
+      <p className="small dim"><Link to="/debug">Trouble signing in?</Link></p>
     </section>
   )
 }
