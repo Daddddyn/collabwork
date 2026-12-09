@@ -50,8 +50,9 @@ export default function ClassPage() {
           <textarea id="b" value={f.body} onChange={e => setF({ ...f, body: e.target.value })} maxLength={5000} rows={6} placeholder="Answers, steps, what tripped you up…" />
           <label htmlFor="d">Due date</label>
           <input id="d" type="date" value={f.due} onChange={e => setF({ ...f, due: e.target.value })} />
-          <label htmlFor="fl">Photos or PDFs (up to 6)</label>
-          <input id="fl" type="file" accept="image/*,application/pdf" multiple onChange={e => { setFiles(x => [...x, ...Array.from(e.target.files ?? [])].slice(0, 6)); e.target.value = '' }} />
+          <label className="ghost pick">Add photos or PDFs ({files.length}/6)
+            <input className="vh" type="file" accept="image/*,application/pdf" multiple onChange={e => { const picked = Array.from(e.target.files ?? []); e.target.value = ''; setFiles(x => [...x, ...picked].slice(0, 6)) }} />
+          </label>
           {files.map((x, i) => <p key={i} className="small row">{x.name}<button type="button" className="link" onClick={() => setFiles(fs => fs.filter((_, j) => j !== i))}>Remove</button></p>)}
           <p className="dim small">The post is deleted 2 days after the due date. With no date it lasts 14 days.</p>
           {err && <p className="error" role="alert">{err}</p>}

@@ -39,7 +39,7 @@ export async function uploadAll(files: File[], progress: (m: string) => void): P
       if (f.size > 5e6) throw new Error(`${f.name} is over 5 MB.`)
       out.push({ key: await put(f, token), type: 'pdf', name: f.name.slice(0, 80) })
     } else if (f.type.startsWith('image/')) {
-      const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => { throw new Error(`${f.name} can't be read as a photo.`) })
+      const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(f)).catch(() => { throw new Error(`${f.name} can't be read as a photo.`) })
       const big = await shrink(bmp, 1800, 0.82)
       const small = await shrink(bmp, 400, 0.7)
       out.push({ key: await put(big, token), thumb: await put(small, token), type: 'image', name: f.name.slice(0, 80) })
